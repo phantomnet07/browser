@@ -24,7 +24,7 @@ RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key
 
 WORKDIR /app
 COPY package.json server.js start.sh ./
-RUN npm install && chmod +x start.sh
+RUN sed -i 's/\r$//' start.sh && chmod +x start.sh && npm install
 
 # Create directory for persistent Chrome profile
 RUN mkdir -p /data/chrome-profile
