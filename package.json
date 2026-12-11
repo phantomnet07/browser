@@ -1,6 +1,6 @@
 {
-  "name": "render-native-chrome",
-  "version": "1.0.1",
+  "name": "render-light-browser",
+  "version": "1.0.2",
   "main": "server.js",
   "dependencies": {
     "express": "^4.19.2",
