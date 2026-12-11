@@ -1,11 +1,13 @@
 #!/bin/bash
 set -e
 
-# Clean up any stale X11 locks on restart
-rm -f /tmp/.X99-lock
+RESOLUTION="${RESOLUTION:-1366x768x24}"
+
+# Clean up any stale X11 locks or sockets on restart
+rm -rf /tmp/.X99-lock /tmp/.X11-unix/X99
 
 # 1. Start Virtual Framebuffer (Display)
-Xvfb :99 -screen 0 $RESOLUTION &
+Xvfb :99 -screen 0 "$RESOLUTION" &
 sleep 1
 
 # 2. Start lightweight window manager (handles fullscreen & dialogs)
@@ -31,4 +33,4 @@ google-chrome \
   "https://www.google.com" &
 
 # 6. Start Express API & Proxy on Render's $PORT
-node server.js
+exec node server.js
