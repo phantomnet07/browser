@@ -13,13 +13,20 @@ app.use(express.json());
 // Basic Auth Middleware so only you can access your browser
 app.use((req, res, next) => {
   const auth = req.headers.authorization;
-  if (!auth) {
+  if (!auth || !auth.startsWith('Basic ')) {
     res.set('WWW-Authenticate', 'Basic realm="Cloud Chrome"');
     return res.status(401).send('Authentication required.');
   }
-  const [, encoded] = auth.split(' ');
-  const [, pass] = Buffer.from(encoded, 'base64').toString().split(':');
-  if (pass === AUTH_PASS) return next();
+
+  const encoded = auth.slice(6).trim();
+  const decoded = Buffer.from(encoded, 'base64').toString('utf8');
+  const colonIndex = decoded.indexOf(':');
+  const pass = colonIndex >= 0 ? decoded.slice(colonIndex + 1) : '';
+
+  if (pass === AUTH_PASS) {
+    return next();
+  }
+
   res.set('WWW-Authenticate', 'Basic realm="Cloud Chrome"');
   return res.status(401).send('Invalid password.');
 });
@@ -37,11 +44,15 @@ app.get('/api/status', (req, res) => {
 
 // API: Open a URL remotely in a new tab
 app.post('/api/open', (req, res) => {
-  const { url } = req.body;
+  const { url } = req.body || {};
   if (!url || !/^https?:\/\//i.test(url)) {
     return res.status(400).json({ error: 'Valid http/https URL required' });
   }
-  exec(`DISPLAY=:99 google-chrome --user-data-dir=${PROFILE_DIR} --no-sandbox --disable-dev-shm-usage "${url}" &`);
+
+  const safeUrl = url.replace(/"/g, '%22');
+  exec(
+    `DISPLAY=:99 google-chrome --user-data-dir=${PROFILE_DIR} --no-sandbox --disable-dev-shm-usage "${safeUrl}" &`
+  );
   res.json({ message: `Opened ${url}` });
 });
 
